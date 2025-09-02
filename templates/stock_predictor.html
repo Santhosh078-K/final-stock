@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advanced Indian Stock Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+      .page {
+        animation: fadeIn 1.5s ease-in-out;
+        display: none;
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .slide-in-up {
+        animation: slideInUp 0.8s ease-out;
+      }
+      @keyframes slideInUp {
+        from {
+          opacity: 0;
+          transform: translateY(50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .pop-in {
+        animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      }
+      @keyframes popIn {
+        from {
+          transform: scale(0.5);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .bounce-in {
+        animation: bounceIn 1s;
+      }
+      @keyframes bounceIn {
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-30px);
+        }
+        60% {
+          transform: translateY(-15px);
+        }
+      }
+
+      .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+
+      .animated-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        background: linear-gradient(to bottom, #1f2937, #111827);
+        overflow: hidden;
+      }
+
+      .stock-line {
+        position: absolute;
+        bottom: -5%;
+        left: -5%;
+        width: 110%;
+        height: 100px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(59, 130, 246, 0.1),
+          transparent
+        );
+        transform: rotate(-10deg);
+        animation: lineMove 15s linear infinite;
+      }
+
+      .stock-line:nth-child(2) {
+        bottom: 20%;
+        animation-delay: 3s;
+        animation-duration: 20s;
+        transform: rotate(5deg);
+      }
+
+      .stock-line:nth-child(3) {
+        bottom: 40%;
+        animation-delay: 8s;
+        animation-duration: 18s;
+        transform: rotate(-8deg);
+      }
+
+      @keyframes lineMove {
+        0% {
+          transform: translateX(-100%) rotate(-10deg);
+        }
+        100% {
+          transform: translateX(100%) rotate(-10deg);
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gray-900 font-sans p-4 min-h-screen flex items-center justify-center text-gray-100"
+  >
+    <!-- Animated Background -->
+    <div class="animated-bg">
+      <div class="stock-line"></div>
+      <div class="stock-line"></div>
+      <div class="stock-line"></div>
+    </div>
+
+    <!-- Home Page -->
+    <div id="home-page" class="page active">
+      <div
+        class="bg-gray-800 rounded-3xl shadow-2xl p-12 max-w-4xl w-full text-center space-y-10 border border-gray-700 fade-in"
+      >
+        <h1 class="text-5xl font-extrabold text-blue-400 tracking-wide pop-in">
+          Welcome to the Stock Predictor
+        </h1>
+        <p
+          class="text-gray-300 text-lg md:text-xl leading-relaxed max-w-2xl mx-auto slide-in-up"
+        >
+          Your advanced tool for predicting Indian stock market trends. Analyze
+          historical data, visualize predictions, and make informed decisions
+          with our state-of-the-art model.
+        </p>
+        <button
+          id="get-started-button"
+          class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-10 rounded-full shadow-lg transition duration-300 transform hover:scale-105"
+        >
+          Get Started
+        </button>
+      </div>
+    </div>
+
+    <!-- Prediction Page -->
+    <div id="prediction-page" class="page">
+      <div
+        class="bg-gray-800 rounded-3xl shadow-2xl p-8 max-w-5xl w-full flex flex-col space-y-10 border border-gray-700 fade-in"
+      >
+        <!-- Back Button -->
+        <button
+          id="back-button"
+          class="absolute top-4 left-4 text-gray-400 hover:text-white transition duration-300"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-8 w-8"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M11 17l-5-5m0 0l5-5m-5 5h12"
+            />
+          </svg>
+        </button>
+
+        <!-- Header -->
+        <div class="text-center">
+          <h1
+            class="text-4xl font-extrabold text-blue-400 tracking-wide pop-in"
+          >
+            Advanced Indian Stock Predictor
+          </h1>
+          <p class="text-gray-400 mt-2 text-lg slide-in-up">
+            Predict the next day's stock price and track top companies.
+          </p>
+        </div>
+
+        <!-- Nifty Price and Company List Section -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div
+            id="nifty-section"
+            class="bg-gray-700 p-6 rounded-2xl shadow-inner flex flex-col items-center justify-center text-center hover-lift transition duration-300"
+          >
+            <h2 class="text-2xl font-bold text-yellow-400 bounce-in">
+              NIFTY 50
+            </h2>
+            <p id="nifty-price" class="text-4xl font-extrabold text-white mt-2">
+              Loading...
+            </p>
+            <p class="text-gray-400 mt-1">Nifty 50 Index Price</p>
+          </div>
+
+          <div
+            id="sensex-section"
+            class="bg-gray-700 p-6 rounded-2xl shadow-inner flex flex-col items-center justify-center text-center hover-lift transition duration-300"
+          >
+            <h2 class="text-2xl font-bold text-green-400 bounce-in">SENSEX</h2>
+            <p
+              id="sensex-price"
+              class="text-4xl font-extrabold text-white mt-2"
+            >
+              Loading...
+            </p>
+            <p class="text-gray-400 mt-1">SENSEX Index Price</p>
+          </div>
+        </div>
+
+        <!-- Data Disclaimer -->
+        <div
+          class="text-center text-sm text-gray-400 mt-4 p-4 bg-gray-700 rounded-xl"
+        >
+          <p>
+            <span class="font-bold text-yellow-300">Note:</span> The index
+            prices are fetched at one-minute intervals and may not be perfectly
+            real-time.
+          </p>
+        </div>
+
+        <div
+          id="top-companies-section"
+          class="bg-gray-700 p-6 rounded-2xl shadow-inner overflow-auto max-h-96 hover-lift transition duration-300"
+        >
+          <h2 class="text-2xl font-bold text-purple-400 mb-4 text-center">
+            Top 20 Indian Companies (BSE)
+          </h2>
+          <ul id="top-companies-list" class="space-y-2 text-sm text-gray-300">
+            <!-- List will be populated by JavaScript -->
+          </ul>
+        </div>
+
+        <!-- Prediction Section -->
+        <div id="prediction-section" class="space-y-8">
+          <!-- Prediction Form -->
+          <form
+            id="prediction-form"
+            class="bg-gray-700 p-8 rounded-2xl shadow-inner flex flex-col md:flex-row space-y-6 md:space-y-0 md:space-x-6"
+          >
+            <input
+              type="text"
+              id="stock-ticker-input"
+              name="stock_ticker"
+              placeholder="Enter BSE or NSE Symbol (e.g., TATASTEEL)"
+              class="flex-grow p-4 rounded-xl border border-gray-600 bg-gray-800 text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-300"
+            />
+            <button
+              type="submit"
+              id="predict-button"
+              class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-xl shadow-lg transition duration-300 transform hover:scale-105"
+            >
+              Predict
+            </button>
+          </form>
+
+          <!-- Prediction Results -->
+          <div id="results-container" class="space-y-8 hidden">
+            <div
+              id="prediction-info"
+              class="bg-gray-700 p-8 rounded-2xl shadow-inner flex flex-col md:flex-row items-center md:space-x-12 space-y-6 md:space-y-0 slide-in-up"
+            >
+              <div class="flex-grow">
+                <h2
+                  class="text-3xl font-bold text-green-400 mb-2"
+                  id="prediction-title"
+                ></h2>
+                <p class="text-gray-300 text-lg">
+                  Last Closing Price:
+                  <span
+                    id="last-close-price"
+                    class="font-semibold text-white"
+                  ></span>
+                </p>
+                <!-- Added a span for the prediction date -->
+                <p class="text-gray-300 text-lg">
+                  Predicted Next Day's Price (<span
+                    id="prediction-date"
+                    class="font-semibold text-white"
+                  ></span
+                  >):
+                  <span
+                    id="predicted-price"
+                    class="font-semibold text-white"
+                  ></span>
+                </p>
+                <p class="text-gray-300 text-lg">
+                  Predicted Trend:
+                  <span
+                    id="tomorrow-chance"
+                    class="font-semibold text-white"
+                  ></span>
+                </p>
+              </div>
+            </div>
+            <!-- Prediction Disclaimer -->
+            <div
+              class="text-center text-sm text-gray-400 p-2 bg-gray-700 rounded-xl"
+            >
+              <p>
+                <span class="font-bold text-yellow-300">Disclaimer:</span>
+                Stock price predictions are based on historical data and should
+                be used as an estimate, not a financial guarantee.
+              </p>
+            </div>
+            <div
+              id="plot-container"
+              class="bg-gray-700 p-6 rounded-2xl shadow-lg slide-in-up"
+            >
+              <img
+                id="prediction-plot"
+                src=""
+                alt="Stock Price Prediction Plot"
+                class="w-full h-auto object-cover rounded-xl"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading & Error Messages -->
+        <div
+          id="message-box"
+          class="hidden text-center p-4 rounded-xl font-medium"
+          role="alert"
+        ></div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", async () => {
+        const homePage = document.getElementById("home-page");
+        const predictionPage = document.getElementById("prediction-page");
+        const getStartedButton = document.getElementById("get-started-button");
+        const backButton = document.getElementById("back-button");
+        const predictionForm = document.getElementById("prediction-form");
+        const predictButton = document.getElementById("predict-button");
+        const resultsContainer = document.getElementById("results-container");
+        const messageBox = document.getElementById("message-box");
+        const predictionPlotImg = document.getElementById("prediction-plot");
+        const niftyPriceEl = document.getElementById("nifty-price");
+        const sensexPriceEl = document.getElementById("sensex-price");
+        const topCompaniesListEl =
+          document.getElementById("top-companies-list");
+
+        function showPage(pageId) {
+          document.querySelectorAll(".page").forEach((page) => {
+            page.classList.remove("active");
+          });
+          document.getElementById(pageId).classList.add("active");
+        }
+
+        getStartedButton.addEventListener("click", () => {
+          showPage("prediction-page");
+        });
+
+        backButton.addEventListener("click", () => {
+          showPage("home-page");
+        });
+
+        function showMessage(message, type = "error") {
+          messageBox.textContent = message;
+          messageBox.classList.remove(
+            "hidden",
+            "bg-red-500",
+            "bg-green-500",
+            "bg-yellow-500",
+            "bg-blue-500"
+          );
+          if (type === "error") {
+            messageBox.classList.add("bg-red-500");
+          } else if (type === "success") {
+            messageBox.classList.add("bg-green-500");
+          } else {
+            messageBox.classList.add("bg-blue-500");
+          }
+        }
+
+        // Fetch Nifty price on page load
+        async function fetchNiftyPrice() {
+          try {
+            const response = await fetch(
+              `/nifty_price?t=${new Date().getTime()}`
+            );
+            const result = await response.json();
+            if (result.success) {
+              niftyPriceEl.textContent = `₹${result.nifty_price.toFixed(2)}`;
+            } else {
+              niftyPriceEl.textContent = "N/A";
+              console.error("Failed to fetch Nifty price:", result.error);
+            }
+          } catch (error) {
+            niftyPriceEl.textContent = "N/A";
+            console.error("Error fetching Nifty price:", error);
+          }
+        }
+
+        // Fetch Sensex price on page load
+        async function fetchSensexPrice() {
+          try {
+            const response = await fetch(
+              `/sensex_price?t=${new Date().getTime()}`
+            );
+            const result = await response.json();
+            if (result.success) {
+              sensexPriceEl.textContent = `₹${result.sensex_price.toFixed(2)}`;
+            } else {
+              sensexPriceEl.textContent = "N/A";
+              console.error("Failed to fetch Sensex price:", result.error);
+            }
+          } catch (error) {
+            sensexPriceEl.textContent = "N/A";
+            console.error("Error fetching Sensex price:", error);
+          }
+        }
+
+        // Fetch top companies data on page load
+        async function fetchTopCompanies() {
+          try {
+            const response = await fetch("/top_companies");
+            const result = await response.json();
+            if (result.success) {
+              topCompaniesListEl.innerHTML = ""; // Clear existing list
+              result.companies.forEach((company) => {
+                const li = document.createElement("li");
+                li.innerHTML = `<strong>${company.name}</strong> (${
+                  company.ticker
+                }): ₹${company.price.toFixed(2)}`;
+                topCompaniesListEl.appendChild(li);
+              });
+            } else {
+              topCompaniesListEl.innerHTML = `<li>Failed to fetch top companies.</li>`;
+              console.error("Failed to fetch top companies:", result.error);
+            }
+          } catch (error) {
+            topCompaniesListEl.innerHTML = `<li>Error fetching top companies.</li>`;
+            console.error("Error fetching top companies:", error);
+          }
+        }
+
+        // Initial data fetch on page load
+        fetchNiftyPrice();
+        fetchSensexPrice();
+        fetchTopCompanies();
+
+        // Event listener for the prediction form
+        predictionForm.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const form = e.target;
+          const ticker = document
+            .getElementById("stock-ticker-input")
+            .value.trim()
+            .toUpperCase();
+
+          if (!ticker) {
+            showMessage("Please enter a stock symbol.", "error");
+            return;
+          }
+
+          predictButton.disabled = true;
+          predictButton.textContent = "Predicting...";
+          messageBox.classList.add("hidden");
+          resultsContainer.classList.add("hidden");
+
+          const formData = new FormData(form);
+
+          try {
+            const response = await fetch("/predict_api", {
+              method: "POST",
+              body: formData,
+            });
+            const result = await response.json();
+
+            if (result.success) {
+              document.getElementById(
+                "prediction-title"
+              ).textContent = `${ticker} Prediction`;
+              document.getElementById(
+                "last-close-price"
+              ).textContent = `₹${result.last_close_price.toFixed(2)}`;
+              document.getElementById(
+                "predicted-price"
+              ).textContent = `₹${result.predicted_price.toFixed(2)}`;
+              document.getElementById("tomorrow-chance").textContent =
+                result.tomorrow_chance;
+
+              // Display the generated image from the server
+              predictionPlotImg.src = result.plot_url;
+
+              resultsContainer.classList.remove("hidden");
+            } else {
+              showMessage(result.error, "error");
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            showMessage(
+              "An error occurred while fetching the prediction.",
+              "error"
+            );
+          } finally {
+            predictButton.disabled = false;
+            predictButton.textContent = "Predict";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
